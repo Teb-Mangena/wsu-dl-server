@@ -9,6 +9,8 @@ import userRoute from "./routes/userRoutes.js";
 import quizzRoute from './routes/quizzRoute.js';
 import documentRoute from './routes/documentRoute.js';
 
+import job from "./lib/cron.js";
+
 // configure dotenv
 dotenv.config();
 
@@ -24,6 +26,10 @@ app.use(express.json());
 app.use(morgan('dev'));
 app.use(cors());
 
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
 // routes
 app.use('/api/users',userRoute);
 app.use('/api/documents',documentRoute);
@@ -36,6 +42,8 @@ mongoose.connect(DB)
     app.listen(PORT,()=>{
       console.log(`Listening on port ${PORT}`);
     });
+
+    if (NODE_ENV === "production") job.start();
   })
   .catch((err)=>{
     console.log(err);
